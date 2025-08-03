@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آلة حاسبة أنيقة</title>
+    <!-- Load Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Use Inter font for a clean, modern look */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            direction: rtl; /* For right-to-left language support */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Calculator Container -->
+    <div class="calculator bg-gray-800 rounded-3xl shadow-2xl p-6 w-full max-w-sm">
+
+        <!-- Display Screen -->
+        <div id="display" class="bg-gray-700 text-white text-5xl font-bold text-right py-6 px-4 mb-4 rounded-2xl overflow-hidden truncate h-20">0</div>
+        
+        <!-- Buttons Grid -->
+        <div class="buttons grid grid-cols-4 gap-4">
+            <!-- Clear Button -->
+            <button id="clear" class="col-span-2 text-white bg-red-600 hover:bg-red-700 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">C</button>
+            
+            <!-- Operator Buttons -->
+            <button class="operator text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">/</button>
+            <button class="operator text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">*</button>
+
+            <!-- Number and Decimal Buttons -->
+            <button class="number text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">7</button>
+            <button class="number text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">8</button>
+            <button class="number text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">9</button>
+            <button class="operator text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">-</button>
+
+            <button class="number text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">4</button>
+            <button class="number text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">5</button>
+            <button class="number text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">6</button>
+            <button class="operator text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">+</button>
+
+            <button class="number text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">1</button>
+            <button class="number text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">2</button>
+            <button class="number text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">3</button>
+            
+            <button class="number text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">0</button>
+            <button class="number text-white bg-gray-600 hover:bg-gray-500 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">.</button>
+            
+            <!-- Equals Button -->
+            <button id="equals" class="col-span-2 text-white bg-green-600 hover:bg-green-700 active:scale-95 transition-transform duration-100 ease-in-out font-bold py-4 rounded-full text-xl shadow-lg">=</button>
+        </div>
+    </div>
+
+    <!-- JavaScript for Calculator Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get all necessary DOM elements
+            const display = document.getElementById('display');
+            const clearButton = document.getElementById('clear');
+            const equalsButton = document.getElementById('equals');
+            const numberButtons = document.querySelectorAll('.number');
+            const operatorButtons = document.querySelectorAll('.operator');
+
+            // State variables for the calculator
+            let firstOperand = null;
+            let secondOperand = null;
+            let operator = null;
+            let shouldResetDisplay = false;
+
+            // Function to update the display text
+            const updateDisplay = (value) => {
+                display.textContent = value;
+            };
+
+            // Function to reset all state variables and display
+            const resetCalculator = () => {
+                firstOperand = null;
+                secondOperand = null;
+                operator = null;
+                shouldResetDisplay = false;
+                updateDisplay('0');
+            };
+
+            // Event listener for number and decimal buttons
+            numberButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const value = button.textContent;
+                    if (display.textContent === '0' || shouldResetDisplay) {
+                        updateDisplay(value);
+                        shouldResetDisplay = false;
+                    } else {
+                        // Prevent multiple decimal points
+                        if (value === '.' && display.textContent.includes('.')) {
+                            return;
+                        }
+                        display.textContent += value;
+                    }
+                });
+            });
+
+            // Event listener for operator buttons
+            operatorButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const currentOperator = button.textContent;
+                    const currentValue = parseFloat(display.textContent);
+
+                    if (firstOperand === null) {
+                        firstOperand = currentValue;
+                    } else if (operator) {
+                        secondOperand = currentValue;
+                        let result = calculate(firstOperand, secondOperand, operator);
+                        firstOperand = result;
+                        updateDisplay(result.toString());
+                    }
+
+                    operator = currentOperator;
+                    shouldResetDisplay = true;
+                });
+            });
+
+            // Event listener for the equals button
+            equalsButton.addEventListener('click', () => {
+                if (operator && firstOperand !== null) {
+                    secondOperand = parseFloat(display.textContent);
+                    let result = calculate(firstOperand, secondOperand, operator);
+                    updateDisplay(result.toString());
+                    
+                    // Reset for the next calculation
+                    firstOperand = result;
+                    operator = null;
+                    shouldResetDisplay = true;
+                }
+            });
+
+            // Event listener for the clear button
+            clearButton.addEventListener('click', resetCalculator);
+
+            // Function to perform the actual calculation
+            const calculate = (num1, num2, op) => {
+                switch (op) {
+                    case '+':
+                        return num1 + num2;
+                    case '-':
+                        return num1 - num2;
+                    case '*':
+                        return num1 * num2;
+                    case '/':
+                        if (num2 === 0) {
+                            // Handle division by zero
+                            return 'خطأ';
+                        }
+                        return num1 / num2;
+                    default:
+                        return num2;
+                }
+            };
+        });
+    </script>
+</body>
+</html>
